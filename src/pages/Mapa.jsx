@@ -53,6 +53,40 @@ function CurrentLocationCircle({ position }) {
   );
 }
 
+function Recenter({ latlng }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (latlng) {
+      map.setView(latlng, 16, { animate: true });
+    }
+  }, [latlng, map]);
+
+  return null;
+}
+
+function SearchBar({ onSearch }) {
+  const [input, setInput] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (input.trim() === "") return;
+    onSearch(input.trim());
+  };
+
+  return (
+    <form className="search-bar" onSubmit={handleSubmit}>
+      <input
+        type="text"
+        placeholder="Pesquisar endereço..."
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+      />
+      <button type="submit">Buscar</button>
+    </form>
+  );
+}
+
 const Mapa = () => {
   const [user, setUser] = useState(null);
   const [empresas, setEmpresas] = useState([]);
@@ -69,6 +103,7 @@ const Mapa = () => {
   const [imagemFile, setImagemFile] = useState(null);
   const [empresaDoUsuario, setEmpresaDoUsuario] = useState(null);
   const [userPosition, setUserPosition] = useState(null);
+  const [searchPosition, setSearchPosition] = useState(null);
   const watchId = useRef(null);
 
   useEffect(() => {
@@ -104,7 +139,7 @@ const Mapa = () => {
       (pos) => {
         setUserPosition([pos.coords.latitude, pos.coords.longitude]);
       },
-      (err) => {},
+      () => {},
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
     );
     return () => {
@@ -203,8 +238,34 @@ const Mapa = () => {
     iconAnchor: [12, 41],
   });
 
+  const searchIcon = new L.Icon({
+    iconUrl:
+      "https://cdn-icons-png.flaticon.com/512/684/684908.png",
+    iconSize: [30, 40],
+    iconAnchor: [15, 40],
+  });
+
+  const handleSearch = async (query) => {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
+        query
+      )}`;
+      const response = await fetch(url);
+      const data = await response.json();
+      if (data && data.length > 0) {
+        const { lat, lon } = data[0];
+        setSearchPosition([parseFloat(lat), parseFloat(lon)]);
+      } else {
+        alert("Endereço não encontrado.");
+      }
+    } catch {
+      alert("Erro na busca do endereço.");
+    }
+  };
+
   return (
     <div className="mapa-container">
+      <SearchBar onSearch={handleSearch} />
       <MapContainer
         center={userPosition || [-15.793889, -47.882778]}
         zoom={userPosition ? 16 : 4}
@@ -212,8 +273,14 @@ const Mapa = () => {
         scrollWheelZoom={true}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <Recenter latlng={searchPosition || userPosition} />
         <LocationMarker onSelectPosition={handleSelectPosition} />
         <CurrentLocationCircle position={userPosition} />
+        {searchPosition && (
+          <Marker position={searchPosition} icon={searchIcon}>
+            <Popup>Local encontrado</Popup>
+          </Marker>
+        )}
         {empresas
           .filter((empresa) => empresa.lat && empresa.lng)
           .map((empresa) => (
