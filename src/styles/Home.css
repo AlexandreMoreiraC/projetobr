@@ -1,0 +1,42 @@
+.home {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #003a00;
+  color: #e0e0e0;
+  font-family: Arial, sans-serif;
+  padding: 2rem;
+  text-align: center;
+}
+
+.home-intro h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  color: #177d34;
+}
+
+.home-intro p {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+  color: #b5d6a1;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.btn-map {
+  display: inline-block;
+  background-color: #177d34;
+  color: white;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.btn-map:hover {
+  background-color: #116c27;
+}
